@@ -1,0 +1,36 @@
+local Library = require(game.ReplicatedStorage.Library)
+local Network = Library.get('Network')
+
+local function getPlot()
+    local plots = workspace.Main.Plots
+    for _, plot in pairs(plots:GetChildren()) do
+        local name = plot.Sign.Board.SurfaceGui.PlayerName.Text:gsub("'s",'')
+        if name == game.Players.LocalPlayer.Name then
+            return plot
+        end
+    end
+end
+
+local function getScammers(plot)
+    return plot.Items:GetChildren()
+end
+
+local function claimCards(obj)
+    return Network.InvokeServer(Network, 'CollectStorage', obj)
+end
+
+local function claimAllCards()
+    for _,scammer in getScammers(getPlot()) do
+        task.spawn(claimCards, scammer)
+        task.wait()
+    end
+end
+
+local function sellAllCards()
+    Network.InvokeServer(Network, 'SellAll')
+end
+
+while task.wait(1) do
+    claimAllCards()
+    sellAllCards()
+end
